@@ -204,7 +204,7 @@ NTSTATUS GlobalManager::Init()
 
 		EnableMsrHook();
 #else
-#error "Please define TEST_NPT_HOOK or TEST_MSR_HOOK to test a driver function."
+#error "Please define TEST_EPT_HOOK or TEST_MSR_HOOK to test a driver function."
 #endif
 
 	} while (false);
@@ -227,7 +227,7 @@ void GlobalManager::Deinit()
 #elif defined(TEST_MSR_HOOK)
 	msrHookManager.Deinit();
 	vtxManager.Deinit();
-#endif // TEST_NPT_HOOK
+#endif // TEST_EPT_HOOK
 }
 #pragma code_seg("PAGE")
 GlobalManager::~GlobalManager()
