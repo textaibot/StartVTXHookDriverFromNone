@@ -1121,6 +1121,12 @@ NTSTATUS VTXManager::EnterVirtualization()
 					UINT16 trSelector = 0, ldtrSelector = 0;
 					_mysgdt(&gdtrBase, &gdtrLimit);
 					_mysidt(&idtrBase, &idtrLimit);
+
+					pVirtCpuInfo[cpuIdx]->regsBackup.originGdtr = gdtrBase;
+					pVirtCpuInfo[cpuIdx]->regsBackup.originIdtr = idtrBase;
+					pVirtCpuInfo[cpuIdx]->regsBackup.originGdtrLimit = gdtrLimit;
+					pVirtCpuInfo[cpuIdx]->regsBackup.originIdtrLimit = idtrLimit;
+
 					_mystr(&trSelector);
 					_mysldt(&ldtrSelector);
 
@@ -1531,6 +1537,11 @@ void VTXManager::VmExitHandler_Vmcall(VirtCpuInfo* pVMMVirtCpuInfo, GenericRegis
 
 			__writecr0(pVMMVirtCpuInfo->regsBackup.originCr0);
 			__writecr4(pVMMVirtCpuInfo->regsBackup.originCr4);
+
+			//Intel SDM, Section 27.5.2 (Loading Host Segment and Descriptor-Table Registers) ¹æ¶¨£º¡°The GDTR and IDTR limits are each set to FFFFH.¡±
+			//Restore it to the original value to avoid BSOD
+			_mylgdt(pVMMVirtCpuInfo->regsBackup.originGdtr, pVMMVirtCpuInfo->regsBackup.originGdtrLimit);
+			_mylidt(pVMMVirtCpuInfo->regsBackup.originIdtr, pVMMVirtCpuInfo->regsBackup.originIdtrLimit);
 
 			break;
 		}

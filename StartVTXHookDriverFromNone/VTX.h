@@ -80,6 +80,10 @@ struct VirtCpuInfo
 		GenericRegisters genericRegisters2;
 		UINT64 originCr0;
 		UINT64 originCr4;
+		UINT64 originGdtr;
+		UINT64 originIdtr;
+		UINT16 originGdtrLimit;
+		UINT16 originIdtrLimit;
 	} regsBackup;
 	DECLSPEC_ALIGN(PAGE_SIZE) UINT8 stack1[KERNEL_STACK_SIZE];
 	DECLSPEC_ALIGN(PAGE_SIZE) UINT8 stack2[KERNEL_STACK_SIZE];
@@ -521,10 +525,14 @@ UINT32 GetSegmentLimit2(_In_ UINT16 SegmentSelector, _In_ ULONG_PTR GdtBase);
 //一系列汇编函数
 //源代码在VTX_asm.asm里面
 //主要都是寄存器读取操作
-extern "C" void inline _mysgdt(UINT64* pBase, UINT16* pLImit);
-extern "C" void inline _mysidt(UINT64* pBase, UINT16* pLImit);
+extern "C" void inline _mysgdt(UINT64* pBase, UINT16* pLimit);
+extern "C" void inline _mysidt(UINT64* pBase, UINT16* pLimit);
 extern "C" void inline _mysldt(UINT16* pSelector);
 extern "C" void inline _mystr(UINT16* pSelector);
+
+extern "C" void inline _mylgdt(UINT64 base, UINT16 limit);
+extern "C" void inline _mylidt(UINT64 base, UINT16 limit);
+
 extern "C" UINT16 inline _cs_selector();
 extern "C" UINT16 inline _ds_selector();
 extern "C" UINT16 inline _es_selector();
