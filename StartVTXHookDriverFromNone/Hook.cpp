@@ -475,8 +475,10 @@ NTSTATUS EptHookManager::AddHookInSignleCore(const EptHookRecord& record, UINT32
 
 		corePageTableManager1.ChangePageTableEntryPermession(pOriginPhyAddr, permission, 1);
 
-		corePageTableManager1.UpdateMemoryType(GetSignletonMtrrData(), GetSignletonMtrrMemoryTypeCache());
-		corePageTableManager2.UpdateMemoryType(GetSignletonMtrrData(), GetSignletonMtrrMemoryTypeCache());
+		MtrrData mtrrs = ReadMtrrData();
+
+		corePageTableManager1.UpdateMemoryType(mtrrs);
+		corePageTableManager2.UpdateMemoryType(mtrrs);
 
 		EPT_CTX ctx = {};
 		_invept(INV_ALL_CONTEXTS, &ctx);
@@ -597,8 +599,9 @@ NTSTATUS EptHookManager::RemoveHookInSignleCore(PVOID pHookOriginVirtAddr, UINT3
 
 	} while (false);
 
-	corePageTableManager1.UpdateMemoryType(GetSignletonMtrrData(), GetSignletonMtrrMemoryTypeCache());
-	corePageTableManager2.UpdateMemoryType(GetSignletonMtrrData(), GetSignletonMtrrMemoryTypeCache());
+	MtrrData mtrrs = ReadMtrrData();
+	corePageTableManager1.UpdateMemoryType(mtrrs);
+	corePageTableManager2.UpdateMemoryType(mtrrs);
 
 	EPT_CTX ctx = {};
 	_invept(INV_ALL_CONTEXTS, &ctx);
@@ -621,8 +624,9 @@ bool EptHookManager::HandleMsrInterceptWrite(VirtCpuInfo* pVirtCpuInfo, GenericR
 
 		if (!cr0.fields.cacheDisable)
 		{
-			(pageTableManager1.GetCoreEptPageTables() + pVirtCpuInfo->otherInfo.cpuIdx)->UpdateMemoryType(GetSignletonMtrrData(), GetSignletonMtrrMemoryTypeCache());
-			(pageTableManager2.GetCoreEptPageTables() + pVirtCpuInfo->otherInfo.cpuIdx)->UpdateMemoryType(GetSignletonMtrrData(), GetSignletonMtrrMemoryTypeCache());
+			MtrrData mtrrs = ReadMtrrData();
+			(pageTableManager1.GetCoreEptPageTables() + pVirtCpuInfo->otherInfo.cpuIdx)->UpdateMemoryType(mtrrs);
+			(pageTableManager2.GetCoreEptPageTables() + pVirtCpuInfo->otherInfo.cpuIdx)->UpdateMemoryType(mtrrs);
 
 			EPT_TABLE_POINTER EPTP = {};
 
@@ -757,6 +761,7 @@ PVOID FunctionCallerManager::AllocFunctionCallerForHook(PVOID pFunction)
 	//如果xed未初始化，初始化xed
 	if (!isXedInited) {
 		xed_tables_init();
+		isXedInited = true;
 	}
 
 	//计算旧函数的第一条指令的长度

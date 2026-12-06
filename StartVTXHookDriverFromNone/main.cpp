@@ -20,8 +20,6 @@ void UnloadDriver(IN PDRIVER_OBJECT drvObj)
 	{
 		GlobalManager* pGlobalManager = (GlobalManager*)drvObj->DeviceObject->DeviceExtension;
 		CallDestroyer(pGlobalManager);
-		CallDestroyer(&GetSignletonMtrrMemoryTypeCache());
-		CallDestroyer(&GetSignletonMtrrData());
 
 		UNICODE_STRING symLinkName;
 		RtlInitUnicodeString(&symLinkName, L"\\DosDevices\\VTXDriver");
@@ -70,9 +68,6 @@ extern "C" NTSTATUS DriverEntry(IN PDRIVER_OBJECT pDriverObject,
 		if (!NT_SUCCESS(status))
 			break;
 		initStep = 2;
-
-		GetSignletonMtrrData();
-		GetSignletonMtrrMemoryTypeCache();
 
 		//使用设备扩展初始化GlobalManager
 		pGlobalManager = ((GlobalManager*)fdo->DeviceExtension);
